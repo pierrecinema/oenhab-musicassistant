@@ -1,0 +1,14 @@
+// Helper items for the widget and the two rules.
+String MA_Selected_Player "Selected player"
+String MA_Search_Query    "Search query"
+String MA_Search_Results  "Search results"
+String MA_Search_Play     "Play search result"
+String MA_Playlists       "Playlists"
+String MA_Queue           "Queue"
+String MA_Queue_Cmd       "Queue command"
+Number MA_Seek_Pct        "Position in percent"
+
+// Server thing: replace the thing UID with yours.
+Group  MA_Players         "Music Assistant players"
+String MA_API_Request     "API request"  { channel="musicassistant:server:YOUR_SERVER:apiRequest" }
+String MA_API_Response    "API response" { channel="musicassistant:server:YOUR_SERVER:apiResponse" }

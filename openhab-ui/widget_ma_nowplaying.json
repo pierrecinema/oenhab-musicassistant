@@ -1,0 +1,1139 @@
+{
+  "uid": "ma_nowplaying",
+  "tags": [
+    "musicassistant"
+  ],
+  "props": {
+    "parameters": [
+      {
+        "context": "item",
+        "default": "MA_Wohnzimmer",
+        "description": "Equipment-Gruppe des Players, der beim Öffnen angezeigt wird (z.B. MA_Wohnzimmer)",
+        "label": "Standard-Player",
+        "name": "player",
+        "required": false,
+        "type": "TEXT"
+      },
+      {
+        "context": "item",
+        "default": "MA_Players",
+        "description": "Gruppe, deren Equipment-Mitglieder zur Auswahl stehen",
+        "label": "Player-Gruppe",
+        "name": "group",
+        "required": false,
+        "type": "TEXT"
+      },
+      {
+        "default": "library://playlist/1",
+        "description": "Wird gestartet, wenn Play gedrückt wird und die Warteschlange leer ist (URI oder Name)",
+        "label": "Standard-Playlist",
+        "name": "defaultPlaylist",
+        "required": false,
+        "type": "TEXT"
+      }
+    ],
+    "parameterGroups": []
+  },
+  "component": "f7-card",
+  "config": {
+    "style": {
+      "background": "#222",
+      "border-radius": "18px",
+      "color": "white",
+      "margin": 0.0,
+      "margin-left": "auto",
+      "margin-right": "auto",
+      "max-width": "960px",
+      "overflow": "clip",
+      "position": "relative"
+    },
+    "stylesheet": "@keyframes ma-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } } .ma-mq { overflow: hidden; white-space: nowrap; width: 100%; } .ma-mq-run { display: inline-flex; animation-name: ma-marquee; animation-timing-function: linear; animation-iteration-count: infinite; } .ma-mq-run span { padding-right: 5em; } .ma-mq-static { display: block; text-align: center; overflow: hidden; text-overflow: ellipsis; } .ma-ctrl { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; color: white !important; } .ma-ctrl:hover { background: rgba(255,255,255,0.12); } .ma-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 10px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); color: white !important; font-size: 13px; } .ma-chip.ma-sel { background: rgba(255,255,255,0.85); color: #222 !important; } .ma-row { display: flex !important; align-items: center; gap: 12px; padding: 6px 4px; border-radius: 8px; color: white !important; text-align: left; } .ma-row:hover { background: rgba(255,255,255,0.12); } .ma-search input { width: 100%; color: white !important; caret-color: white; background: rgba(255,255,255,0.12) !important; border: 1px solid rgba(255,255,255,0.35) !important; border-radius: 10px; padding: 8px 12px; font-size: 15px; outline: none; } .ma-search input::placeholder { color: rgba(255,255,255,0.6); }\n .ma-opt { display: flex; justify-content: flex-start; align-items: center; gap: 8px; flex: none; min-height: 36px; padding: 0 10px; border-radius: 8px; color: white !important; font-size: 14px; text-align: left; } .ma-opt.ma-sel { background: rgba(255,255,255,0.2); }"
+  },
+  "slots": {
+    "default": [
+      {
+        "component": "oh-image",
+        "config": {
+          "item": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_AlbumArt'",
+          "style": {
+            "filter": "blur(70px) saturate(1.5)",
+            "height": "calc(100% + 160px)",
+            "inset": "-80px",
+            "object-fit": "cover",
+            "position": "absolute",
+            "transform": "scale(1.3)",
+            "width": "calc(100% + 160px)"
+          }
+        }
+      },
+      {
+        "component": "div",
+        "config": {
+          "style": {
+            "background": "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0.30) 55%, rgba(0,0,0,0.55) 100%)",
+            "inset": 0.0,
+            "position": "absolute"
+          }
+        }
+      },
+      {
+        "component": "div",
+        "config": {
+          "style": {
+            "align-items": "center",
+            "display": "flex",
+            "flex-direction": "column",
+            "gap": "10px",
+            "padding": "16px 24px 20px",
+            "position": "relative",
+            "text-shadow": "0 1px 6px rgba(0,0,0,0.45)",
+            "z-index": 1.0
+          }
+        },
+        "slots": {
+          "default": [
+            {
+              "component": "div",
+              "config": {
+                "style": {
+                  "align-items": "center",
+                  "display": "flex",
+                  "justify-content": "space-between",
+                  "width": "100%"
+                }
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "div",
+                    "config": {
+                      "content": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_State'].state === 'playing' ? '● spielt' : (items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_State'].state === 'paused' ? '❚❚ pausiert' : '■ gestoppt')",
+                      "style": {
+                        "background": "rgba(0,0,0,0.25)",
+                        "border-radius": "8px",
+                        "font-size": "13px",
+                        "opacity": 0.85,
+                        "padding": "4px 10px"
+                      }
+                    }
+                  },
+                  {
+                    "component": "div",
+                    "config": {
+                      "style": {
+                        "display": "flex",
+                        "gap": "4px"
+                      }
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "oh-link",
+                          "config": {
+                            "action": "variable",
+                            "actionVariable": "showSearch",
+                            "actionVariableValue": "=!vars.showSearch",
+                            "class": [
+                              "ma-ctrl"
+                            ],
+                            "iconF7": "=vars.showSearch ? 'xmark' : 'search'",
+                            "iconSize": 22.0
+                          }
+                        },
+                        {
+                          "component": "oh-link",
+                          "config": {
+                            "action": "toggle",
+                            "actionCommand": "ON",
+                            "actionCommandAlt": "OFF",
+                            "actionItem": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Power'",
+                            "class": [
+                              "ma-ctrl"
+                            ],
+                            "iconF7": "power",
+                            "iconSize": 22.0,
+                            "style": {
+                              "opacity": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Power'].state === 'ON' ? 1 : 0.45"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "style": {
+                  "background": "rgba(0,0,0,0.35)",
+                  "border-radius": "14px",
+                  "box-sizing": "border-box",
+                  "padding": "10px",
+                  "width": "100%"
+                },
+                "visible": "=vars.showSearch === true"
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "div",
+                    "config": {
+                      "style": {
+                        "align-items": "center",
+                        "display": "flex",
+                        "gap": "6px"
+                      }
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "oh-input",
+                          "config": {
+                            "class": [
+                              "ma-search"
+                            ],
+                            "clearButton": true,
+                            "item": "MA_Search_Query",
+                            "placeholder": "Playlist, Titel, Künstler oder Radio suchen …",
+                            "sendButton": true,
+                            "sendButtonConfig": {
+                              "iconColor": "white",
+                              "iconF7": "search"
+                            },
+                            "style": {
+                              "flex": 1.0
+                            },
+                            "type": "text"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "component": "div",
+                    "config": {
+                      "content": "Suche läuft …",
+                      "style": {
+                        "opacity": 0.8,
+                        "padding": "10px 4px"
+                      },
+                      "visible": "=items.MA_Search_Results.state === '\"suche\"'"
+                    }
+                  },
+                  {
+                    "component": "div",
+                    "config": {
+                      "content": "Keine Treffer",
+                      "style": {
+                        "opacity": 0.8,
+                        "padding": "10px 4px"
+                      },
+                      "visible": "=items.MA_Search_Results.state === '[]'"
+                    }
+                  },
+                  {
+                    "component": "div",
+                    "config": {
+                      "content": "Antippen spielt sofort · Symbole: als Nächstes / ans Ende",
+                      "style": {
+                        "font-size": "11px",
+                        "opacity": 0.65,
+                        "padding": "4px"
+                      }
+                    }
+                  },
+                  {
+                    "component": "div",
+                    "config": {
+                      "style": {
+                        "margin-top": "6px",
+                        "max-height": "320px",
+                        "overflow-y": "auto"
+                      }
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "oh-repeater",
+                          "config": {
+                            "for": "r",
+                            "fragment": true,
+                            "in": "=('' + items.MA_Search_Results.state).indexOf('[') === 0 ? JSON.parse(items.MA_Search_Results.state) : []",
+                            "sourceType": "array"
+                          },
+                          "slots": {
+                            "default": [
+                              {
+                                "component": "div",
+                                "config": {
+                                  "style": {
+                                    "align-items": "center",
+                                    "display": "flex",
+                                    "gap": "4px"
+                                  }
+                                },
+                                "slots": {
+                                  "default": [
+                                    {
+                                      "component": "oh-link",
+                                      "config": {
+                                        "action": "command",
+                                        "actionCommand": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '|' + loop.r.u",
+                                        "actionItem": "MA_Search_Play",
+                                        "class": [
+                                          "ma-row"
+                                        ],
+                                        "style": {
+                                          "flex": "1",
+                                          "min-width": "0"
+                                        }
+                                      },
+                                      "slots": {
+                                        "default": [
+                                          {
+                                            "component": "div",
+                                            "config": {
+                                              "style": {
+                                                "background-color": "rgba(255,255,255,0.15)",
+                                                "background-image": "=loop.r.i ? 'url(' + loop.r.i + ')' : 'none'",
+                                                "background-position": "center",
+                                                "background-size": "cover",
+                                                "border-radius": "6px",
+                                                "flex": "none",
+                                                "height": "44px",
+                                                "width": "44px"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "component": "div",
+                                            "config": {
+                                              "style": {
+                                                "flex": 1.0,
+                                                "min-width": 0.0
+                                              }
+                                            },
+                                            "slots": {
+                                              "default": [
+                                                {
+                                                  "component": "div",
+                                                  "config": {
+                                                    "content": "=loop.r.n",
+                                                    "style": {
+                                                      "font-weight": 600.0,
+                                                      "overflow": "hidden",
+                                                      "text-overflow": "ellipsis",
+                                                      "white-space": "nowrap"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "component": "div",
+                                                  "config": {
+                                                    "content": "=loop.r.s",
+                                                    "style": {
+                                                      "font-size": "12px",
+                                                      "opacity": 0.75,
+                                                      "overflow": "hidden",
+                                                      "text-overflow": "ellipsis",
+                                                      "white-space": "nowrap"
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "component": "f7-icon",
+                                            "config": {
+                                              "f7": "play_circle",
+                                              "size": 26.0
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "component": "oh-link",
+                                      "config": {
+                                        "action": "command",
+                                        "actionCommand": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '|next|' + loop.r.u",
+                                        "actionItem": "MA_Queue_Cmd",
+                                        "class": [
+                                          "ma-ctrl"
+                                        ],
+                                        "iconF7": "text_insert",
+                                        "iconSize": 22.0,
+                                        "style": {
+                                          "flex": "none",
+                                          "padding": "0 6px"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "component": "oh-link",
+                                      "config": {
+                                        "action": "command",
+                                        "actionCommand": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '|add|' + loop.r.u",
+                                        "actionItem": "MA_Queue_Cmd",
+                                        "class": [
+                                          "ma-ctrl"
+                                        ],
+                                        "iconF7": "text_append",
+                                        "iconSize": 22.0,
+                                        "style": {
+                                          "flex": "none",
+                                          "padding": "0 6px"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "oh-image",
+              "config": {
+                "item": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_AlbumArt'",
+                "style": {
+                  "aspect-ratio": "1 / 1",
+                  "background-color": "rgba(255,255,255,0.08)",
+                  "border-radius": "12px",
+                  "box-shadow": "0 12px 40px rgba(0,0,0,0.45)",
+                  "margin": "6px 0 10px",
+                  "object-fit": "cover",
+                  "width": "min(400px, 75vw)"
+                }
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "class": [
+                  "ma-mq"
+                ],
+                "style": {
+                  "font-size": "28px",
+                  "font-weight": 700.0
+                }
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "div",
+                    "config": {
+                      "class": "=('' + items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentTitle'].state).length > 34 ? 'ma-mq-run' : 'ma-mq-static'",
+                      "style": {
+                        "animation-duration": "=(('' + items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentTitle'].state).length * 0.3) + 's'"
+                      }
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "span",
+                          "config": {
+                            "content": "=['NULL', 'UNDEF', '-'].includes(items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentTitle'].state) ? 'Nichts wird abgespielt' : items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentTitle'].state"
+                          }
+                        },
+                        {
+                          "component": "span",
+                          "config": {
+                            "content": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentTitle'].state",
+                            "visible": "=('' + items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentTitle'].state).length > 34"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "class": [
+                  "ma-mq"
+                ],
+                "style": {
+                  "font-size": "20px",
+                  "opacity": 0.8
+                },
+                "visible": "=!['NULL', 'UNDEF', '-', ''].includes(items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentAlbum'].state)"
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "div",
+                    "config": {
+                      "class": "=('' + items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentAlbum'].state).length > 50 ? 'ma-mq-run' : 'ma-mq-static'",
+                      "style": {
+                        "animation-duration": "=(('' + items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentAlbum'].state).length * 0.25) + 's'"
+                      }
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "span",
+                          "config": {
+                            "content": "=('' + items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentAlbum'].state)"
+                          }
+                        },
+                        {
+                          "component": "span",
+                          "config": {
+                            "content": "=('' + items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentAlbum'].state)",
+                            "visible": "=('' + items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentAlbum'].state).length > 50"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "content": "=['NULL', 'UNDEF'].includes(items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentArtist'].state) ? '' : items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentArtist'].state",
+                "style": {
+                  "font-size": "20px",
+                  "opacity": 0.8,
+                  "text-align": "center"
+                }
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "style": {
+                  "margin-top": "18px",
+                  "width": "100%"
+                }
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "oh-slider",
+                    "config": {
+                      "item": "MA_Seek_Pct",
+                      "max": 100.0,
+                      "min": 0.0,
+                      "releaseOnly": true,
+                      "step": 1.0,
+                      "style": {
+                        "--f7-range-bar-active-bg-color": "white",
+                        "--f7-range-bar-bg-color": "rgba(255,255,255,0.25)",
+                        "--f7-range-bar-height": "4px",
+                        "--f7-range-knob-color": "white",
+                        "--f7-range-knob-size": "12px",
+                        "width": "100%"
+                      }
+                    }
+                  },
+                  {
+                    "component": "div",
+                    "config": {
+                      "style": {
+                        "display": "flex",
+                        "font-size": "12px",
+                        "justify-content": "space-between",
+                        "margin-top": "6px",
+                        "opacity": 0.8
+                      }
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "span",
+                          "config": {
+                            "content": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Elapsed'].displayState || '--:--'"
+                          }
+                        },
+                        {
+                          "component": "span",
+                          "config": {
+                            "content": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Duration'].displayState || '--:--'"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "style": {
+                  "align-items": "center",
+                  "display": "flex",
+                  "justify-content": "space-around",
+                  "margin-top": "4px",
+                  "width": "100%"
+                }
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "oh-link",
+                    "config": {
+                      "action": "toggle",
+                      "actionCommand": "ON",
+                      "actionCommandAlt": "OFF",
+                      "actionItem": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Shuffle'",
+                      "class": [
+                        "ma-ctrl"
+                      ],
+                      "iconF7": "shuffle",
+                      "iconSize": 22.0,
+                      "style": {
+                        "opacity": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Shuffle'].state === 'ON' ? 1 : 0.55"
+                      }
+                    }
+                  },
+                  {
+                    "component": "oh-link",
+                    "config": {
+                      "action": "command",
+                      "actionCommand": "PREVIOUS",
+                      "actionItem": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Control'",
+                      "class": [
+                        "ma-ctrl"
+                      ],
+                      "iconF7": "backward_end",
+                      "iconSize": 26.0
+                    }
+                  },
+                  {
+                    "component": "oh-link",
+                    "config": {
+                      "action": "command",
+                      "actionCommand": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_State'].state === 'idle' && ['NULL', 'UNDEF', ''].includes(items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentTitle'].state) ? (('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '|' + props.defaultPlaylist : (items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_State'].state === 'playing' ? 'PAUSE' : 'PLAY')",
+                      "actionItem": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_State'].state === 'idle' && ['NULL', 'UNDEF', ''].includes(items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_CurrentTitle'].state) ? 'MA_Search_Play' : (('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Control'",
+                      "iconF7": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_State'].state === 'playing' ? 'pause_fill' : 'play_fill'",
+                      "iconSize": 30.0,
+                      "style": {
+                        "align-items": "center",
+                        "background": "rgba(255,255,255,0.92)",
+                        "border-radius": "50%",
+                        "box-shadow": "0 4px 16px rgba(0,0,0,0.3)",
+                        "color": "#222",
+                        "display": "flex",
+                        "height": "60px",
+                        "justify-content": "center",
+                        "width": "60px"
+                      }
+                    }
+                  },
+                  {
+                    "component": "oh-link",
+                    "config": {
+                      "action": "command",
+                      "actionCommand": "NEXT",
+                      "actionItem": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Control'",
+                      "class": [
+                        "ma-ctrl"
+                      ],
+                      "iconF7": "forward_end",
+                      "iconSize": 26.0
+                    }
+                  },
+                  {
+                    "component": "oh-link",
+                    "config": {
+                      "action": "command",
+                      "actionCommand": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Repeat'].state === 'all' ? 'one' : (items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Repeat'].state === 'one' ? 'off' : 'all')",
+                      "actionItem": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Repeat'",
+                      "class": [
+                        "ma-ctrl"
+                      ],
+                      "iconF7": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Repeat'].state === 'one' ? 'repeat_1' : 'repeat'",
+                      "iconSize": 22.0,
+                      "style": {
+                        "opacity": "=['all', 'one'].includes(items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Repeat'].state) ? 1 : 0.55"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "style": {
+                  "align-items": "center",
+                  "display": "flex",
+                  "gap": "10px",
+                  "width": "100%"
+                }
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "oh-link",
+                    "config": {
+                      "action": "toggle",
+                      "actionCommand": "ON",
+                      "actionCommandAlt": "OFF",
+                      "actionItem": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Mute'",
+                      "class": [
+                        "ma-ctrl"
+                      ],
+                      "iconF7": "=items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Mute'].state === 'ON' ? 'speaker_slash' : 'speaker_2'",
+                      "iconSize": 20.0
+                    }
+                  },
+                  {
+                    "component": "oh-slider",
+                    "config": {
+                      "color": "white",
+                      "item": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Volume'",
+                      "max": 100.0,
+                      "min": 0.0,
+                      "releaseOnly": true,
+                      "step": 1.0,
+                      "style": {
+                        "--f7-range-bar-active-bg-color": "white",
+                        "--f7-range-bar-bg-color": "rgba(255,255,255,0.3)",
+                        "--f7-range-knob-color": "white",
+                        "flex": 1.0
+                      }
+                    }
+                  },
+                  {
+                    "component": "span",
+                    "config": {
+                      "content": "=('' + items[(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '_Volume'].state).replace('NULL', '-')",
+                      "style": {
+                        "font-size": "13px",
+                        "text-align": "right",
+                        "width": "30px"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "style": {
+                  "display": "flex",
+                  "gap": "10px",
+                  "margin-top": "10px",
+                  "width": "100%"
+                }
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "oh-link",
+                    "config": {
+                      "action": "variable",
+                      "actionVariable": "showList",
+                      "actionVariableValue": "=!vars.showList",
+                      "style": {
+                        "align-items": "center",
+                        "background": "rgba(255,255,255,0.12)",
+                        "border": "1px solid rgba(255,255,255,0.3)",
+                        "border-radius": "10px",
+                        "color": "white !important",
+                        "cursor": "pointer",
+                        "display": "flex",
+                        "flex": "1",
+                        "font-size": "14px",
+                        "gap": "8px",
+                        "min-width": "0",
+                        "padding": "8px 12px"
+                      }
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "f7-icon",
+                          "config": {
+                            "f7": "dot_radiowaves_left_right",
+                            "size": 16.0
+                          },
+                          "slots": {}
+                        },
+                        {
+                          "component": "oh-repeater",
+                          "config": {
+                            "filter": "loop.p.name === (('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player)",
+                            "for": "p",
+                            "fragment": true,
+                            "groupItem": "=props.group",
+                            "sourceType": "itemsInGroup"
+                          },
+                          "slots": {
+                            "default": [
+                              {
+                                "component": "span",
+                                "config": {
+                                  "content": "=loop.p.label",
+                                  "style": {
+                                    "flex": "1",
+                                    "overflow": "hidden",
+                                    "text-align": "left",
+                                    "text-overflow": "ellipsis",
+                                    "white-space": "nowrap"
+                                  }
+                                },
+                                "slots": {}
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "component": "f7-icon",
+                          "config": {
+                            "f7": "=vars.showList ? 'chevron_up' : 'chevron_down'",
+                            "size": 14.0
+                          },
+                          "slots": {}
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "component": "oh-link",
+                    "config": {
+                      "action": "variable",
+                      "actionVariable": "showPl",
+                      "actionVariableValue": "=!vars.showPl",
+                      "style": {
+                        "align-items": "center",
+                        "background": "rgba(255,255,255,0.12)",
+                        "border": "1px solid rgba(255,255,255,0.3)",
+                        "border-radius": "10px",
+                        "color": "white !important",
+                        "cursor": "pointer",
+                        "display": "flex",
+                        "flex": "1",
+                        "font-size": "14px",
+                        "gap": "8px",
+                        "min-width": "0",
+                        "padding": "8px 12px"
+                      }
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "f7-icon",
+                          "config": {
+                            "f7": "music_note_list",
+                            "size": 16.0
+                          },
+                          "slots": {}
+                        },
+                        {
+                          "component": "span",
+                          "config": {
+                            "content": "Playlisten",
+                            "style": {
+                              "flex": "1",
+                              "overflow": "hidden",
+                              "text-align": "left",
+                              "text-overflow": "ellipsis",
+                              "white-space": "nowrap"
+                            }
+                          },
+                          "slots": {}
+                        },
+                        {
+                          "component": "f7-icon",
+                          "config": {
+                            "f7": "=vars.showPl ? 'chevron_up' : 'chevron_down'",
+                            "size": 14.0
+                          },
+                          "slots": {}
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "style": {
+                  "background": "rgba(0,0,0,0.4)",
+                  "border": "1px solid rgba(255,255,255,0.15)",
+                  "border-radius": "10px",
+                  "box-sizing": "border-box",
+                  "display": "flex",
+                  "flex": "none",
+                  "flex-direction": "column",
+                  "gap": "2px",
+                  "max-height": "260px",
+                  "overflow-y": "auto",
+                  "padding": "4px",
+                  "width": "100%"
+                },
+                "visible": "=vars.showList === true"
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "oh-repeater",
+                    "config": {
+                      "filter": "loop.p.type === 'Group'",
+                      "for": "p",
+                      "fragment": true,
+                      "groupItem": "=props.group",
+                      "sourceType": "itemsInGroup"
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "oh-link",
+                          "config": {
+                            "action": "command",
+                            "actionCommand": "=loop.p.name",
+                            "actionItem": "MA_Selected_Player",
+                            "class": "=loop.p.name === (('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) ? 'ma-opt ma-sel' : 'ma-opt'",
+                            "iconF7": "=loop.p.name === (('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) ? 'checkmark_circle_fill' : 'circle'",
+                            "iconSize": 18.0,
+                            "text": "=(items[loop.p.name + '_State'].state === 'playing' ? '♪ ' : '') + loop.p.label"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "style": {
+                  "background": "rgba(0,0,0,0.4)",
+                  "border": "1px solid rgba(255,255,255,0.15)",
+                  "border-radius": "10px",
+                  "box-sizing": "border-box",
+                  "display": "flex",
+                  "flex": "none",
+                  "flex-direction": "column",
+                  "gap": "2px",
+                  "max-height": "260px",
+                  "overflow-y": "auto",
+                  "padding": "4px",
+                  "width": "100%"
+                },
+                "visible": "=vars.showPl === true"
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "oh-repeater",
+                    "config": {
+                      "for": "pl",
+                      "fragment": true,
+                      "in": "=('' + items.MA_Playlists.state).indexOf('[') === 0 ? JSON.parse(items.MA_Playlists.state) : []",
+                      "sourceType": "array"
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "oh-link",
+                          "config": {
+                            "action": "command",
+                            "actionCommand": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '|' + loop.pl.u",
+                            "actionItem": "MA_Search_Play",
+                            "class": "ma-opt",
+                            "iconF7": "play_circle",
+                            "iconSize": 18.0,
+                            "text": "=loop.pl.n"
+                          },
+                          "slots": {}
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "oh-link",
+              "config": {
+                "action": "variable",
+                "actionVariable": "showQ",
+                "actionVariableValue": "=!vars.showQ",
+                "style": {
+                  "align-items": "center",
+                  "background": "rgba(255,255,255,0.12)",
+                  "border": "1px solid rgba(255,255,255,0.3)",
+                  "border-radius": "10px",
+                  "box-sizing": "border-box",
+                  "color": "white !important",
+                  "cursor": "pointer",
+                  "display": "flex",
+                  "flex": "none",
+                  "font-size": "14px",
+                  "gap": "8px",
+                  "min-width": "0",
+                  "padding": "8px 12px",
+                  "width": "100%"
+                }
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "f7-icon",
+                    "config": {
+                      "f7": "list_number",
+                      "size": 16.0
+                    }
+                  },
+                  {
+                    "component": "span",
+                    "config": {
+                      "content": "Warteschlange",
+                      "style": {
+                        "flex": "1",
+                        "text-align": "left"
+                      }
+                    }
+                  },
+                  {
+                    "component": "f7-icon",
+                    "config": {
+                      "f7": "=vars.showQ ? 'chevron_up' : 'chevron_down'",
+                      "size": 14.0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "component": "div",
+              "config": {
+                "style": {
+                  "background": "rgba(0,0,0,0.4)",
+                  "border": "1px solid rgba(255,255,255,0.15)",
+                  "border-radius": "10px",
+                  "box-sizing": "border-box",
+                  "display": "flex",
+                  "flex": "none",
+                  "flex-direction": "column",
+                  "gap": "2px",
+                  "max-height": "300px",
+                  "overflow-y": "auto",
+                  "padding": "4px",
+                  "width": "100%"
+                },
+                "visible": "=vars.showQ === true"
+              },
+              "slots": {
+                "default": [
+                  {
+                    "component": "oh-link",
+                    "config": {
+                      "action": "command",
+                      "actionCommand": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '|refresh'",
+                      "actionItem": "MA_Queue_Cmd",
+                      "class": "ma-opt",
+                      "iconF7": "arrow_clockwise",
+                      "iconSize": 16.0,
+                      "style": {
+                        "flex": "none",
+                        "opacity": 0.7
+                      },
+                      "text": "Aktualisieren"
+                    }
+                  },
+                  {
+                    "component": "div",
+                    "config": {
+                      "content": "Warteschlange ist leer",
+                      "style": {
+                        "opacity": 0.8,
+                        "padding": "8px 10px"
+                      },
+                      "visible": "=(('' + items.MA_Queue.state).indexOf('{') === 0 ? JSON.parse(items.MA_Queue.state) : {p: '', l: []}).p === (('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) && (('' + items.MA_Queue.state).indexOf('{') === 0 ? JSON.parse(items.MA_Queue.state) : {p: '', l: []}).l.length === 0"
+                    }
+                  },
+                  {
+                    "component": "oh-repeater",
+                    "config": {
+                      "for": "q",
+                      "fragment": true,
+                      "in": "=(('' + items.MA_Queue.state).indexOf('{') === 0 ? JSON.parse(items.MA_Queue.state) : {p: '', l: []}).p === (('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) ? (('' + items.MA_Queue.state).indexOf('{') === 0 ? JSON.parse(items.MA_Queue.state) : {p: '', l: []}).l : []",
+                      "sourceType": "array"
+                    },
+                    "slots": {
+                      "default": [
+                        {
+                          "component": "div",
+                          "config": {
+                            "style": {
+                              "align-items": "center",
+                              "display": "flex",
+                              "flex": "none",
+                              "gap": "4px"
+                            }
+                          },
+                          "slots": {
+                            "default": [
+                              {
+                                "component": "oh-link",
+                                "config": {
+                                  "action": "command",
+                                  "actionCommand": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '|play|' + loop.q.id",
+                                  "actionItem": "MA_Queue_Cmd",
+                                  "class": "=loop.q.c ? 'ma-opt ma-sel' : 'ma-opt'",
+                                  "iconF7": "=loop.q.c ? 'speaker_2_fill' : 'play_circle'",
+                                  "iconSize": 18.0,
+                                  "style": {
+                                    "flex": "1",
+                                    "min-width": "0"
+                                  },
+                                  "text": "=loop.q.n"
+                                }
+                              },
+                              {
+                                "component": "oh-link",
+                                "config": {
+                                  "action": "command",
+                                  "actionCommand": "=(('' + items.MA_Selected_Player.state).indexOf('MA_') === 0 ? items.MA_Selected_Player.state : props.player) + '|del|' + loop.q.id",
+                                  "actionItem": "MA_Queue_Cmd",
+                                  "class": [
+                                    "ma-ctrl"
+                                  ],
+                                  "iconF7": "trash",
+                                  "iconSize": 18.0,
+                                  "style": {
+                                    "flex": "none",
+                                    "opacity": 0.7,
+                                    "padding": "0 8px"
+                                  },
+                                  "visible": "=loop.q.c !== true"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

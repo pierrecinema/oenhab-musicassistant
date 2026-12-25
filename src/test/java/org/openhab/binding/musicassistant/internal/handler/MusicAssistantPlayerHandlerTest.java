@@ -12,6 +12,7 @@
  */
 package org.openhab.binding.musicassistant.internal.handler;
 
+import static org.mockito.Mockito.timeout;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,6 +34,9 @@ import java.util.concurrent.CompletableFuture;
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
 import org.junit.jupiter.api.Test;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.openhab.core.library.types.RawType;
 import org.openhab.binding.musicassistant.internal.api.dto.ItemMappingDto;
 import org.openhab.binding.musicassistant.internal.api.dto.PlayerDto;
 import org.openhab.binding.musicassistant.internal.api.dto.PlayerMediaDto;
@@ -117,6 +121,77 @@ public class MusicAssistantPlayerHandlerTest {
             handler.setCallback(callback);
             handler.initialize();
         }
+    }
+
+    // Downloads are answered by the test, one future per URL.
+    private static class CoverHandler extends MusicAssistantPlayerHandler {
+        final Map<String, CompletableFuture<@Nullable RawType>> downloads = new ConcurrentHashMap<>();
+        final List<String> requested = new CopyOnWriteArrayList<>();
+
+        CoverHandler(TestSetup t) {
+            super(t.thing, t.stateDescriptionProvider, mock(AudioHTTPServer.class));
+            setCallback(t.callback);
+            initialize();
+        }
+
+        CompletableFuture<@Nullable RawType> download(String url) {
+            return Objects.requireNonNull(downloads.computeIfAbsent(url, u -> new CompletableFuture<>()));
+        }
+
+        @Override
+        protected @Nullable RawType downloadImage(String imageUrl) {
+            requested.add(imageUrl);
+            return download(imageUrl).join();
+        }
+    }
+
+    private PlayerDto playerWithCover(String url) {
+        PlayerDto player = createTestPlayer(true);
+        Objects.requireNonNull(player.currentMedia).imageUrl = url;
+        return player;
+    }
+
+    private static void waitForRequests(CoverHandler handler, int count) throws InterruptedException {
+        for (int i = 0; i < 200 && handler.requested.size() < count; i++) {
+            Thread.sleep(10);
+        }
+        assertEquals(count, handler.requested.size());
+    }
+
+    @Test
+    public void testLateCoverOfThePreviousTrackIsDropped() throws InterruptedException {
+        TestSetup t = new TestSetup();
+        CoverHandler handler = new CoverHandler(t);
+        RawType oldCover = new RawType(new byte[] { 1 }, "image/jpeg");
+        RawType newCover = new RawType(new byte[] { 2 }, "image/jpeg");
+
+        handler.onPlayerUpdated(playerWithCover("http://example.com/old.jpg"));
+        handler.onPlayerUpdated(playerWithCover("http://example.com/new.jpg"));
+        handler.download("http://example.com/new.jpg").complete(newCover);
+        verify(t.callback, timeout(2000)).stateUpdated(argThat(uid -> uid.getId().equals(CHANNEL_ALBUM_ART)),
+                eq(newCover));
+        handler.download("http://example.com/old.jpg").complete(oldCover);
+        Thread.sleep(200);
+
+        verify(t.callback, never()).stateUpdated(argThat(uid -> uid.getId().equals(CHANNEL_ALBUM_ART)), eq(oldCover));
+    }
+
+    @Test
+    public void testFailedCoverIsRetriedAtMostThreeTimes() throws InterruptedException {
+        TestSetup t = new TestSetup();
+        CoverHandler handler = new CoverHandler(t);
+        String url = "http://example.com/missing.jpg";
+        handler.download(url).complete(null);
+
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            handler.onPlayerUpdated(playerWithCover(url));
+            waitForRequests(handler, attempt);
+            Thread.sleep(100);
+        }
+        handler.onPlayerUpdated(playerWithCover(url));
+        Thread.sleep(200);
+
+        assertEquals(3, handler.requested.size());
     }
 
     private PlayerDto createTestPlayer(boolean withMedia) {

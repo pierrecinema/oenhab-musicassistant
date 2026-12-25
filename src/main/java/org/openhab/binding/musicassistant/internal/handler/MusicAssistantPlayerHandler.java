@@ -91,7 +91,9 @@ public class MusicAssistantPlayerHandler extends BaseThingHandler implements Mus
     // Note: despite its name, HttpUtil.downloadImage's third parameter is a maximum content size in
     // bytes, not a timeout. A too-small value here silently rejects any real-world album art (which
     // is typically tens to hundreds of KB) and returns null with only a DEBUG-level core log entry.
-    private static final long MAX_ALBUM_ART_SIZE_BYTES = 500_000;
+    private static final long MAX_ALBUM_ART_SIZE_BYTES = 2_000_000;
+    // A failed cover is tried again with the next player updates, but not forever.
+    private static final int MAX_ALBUM_ART_ATTEMPTS = 3;
 
     private final Logger logger = LoggerFactory.getLogger(MusicAssistantPlayerHandler.class);
     // Last state sent per channel, replayed on REFRESH for items linked after the update.
@@ -111,7 +113,11 @@ public class MusicAssistantPlayerHandler extends BaseThingHandler implements Mus
     private volatile boolean isGroupPlayer;
     private volatile @Nullable MusicAssistantBridgeHandler bridgeHandler;
     private @Nullable PercentType cachedVolume;
+    // The cover wanted now; a download for any other URL is outdated.
     private @Nullable String lastFetchedImageUrl;
+    private @Nullable String failedImageUrl;
+    private int failedImageAttempts;
+    private final Object albumArtLock = new Object();
     // Player's active source as last reported; null until the first update.
     private @Nullable String activeSource;
     private volatile @Nullable Double elapsedAnchor;
@@ -145,6 +151,11 @@ public class MusicAssistantPlayerHandler extends BaseThingHandler implements Mus
         this.groupLeader = "";
         this.isGroupPlayer = false;
         this.activeSource = null;
+        synchronized (albumArtLock) {
+            lastFetchedImageUrl = null;
+            failedImageUrl = null;
+            failedImageAttempts = 0;
+        }
 
         if (playerId.isBlank()) {
             updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "@text/offline.conf-error.missing-player-id");
@@ -880,28 +891,50 @@ public class MusicAssistantPlayerHandler extends BaseThingHandler implements Mus
     }
 
     private void updateAlbumArtChannel(@Nullable String imageUrl) {
-        if (imageUrl == null || imageUrl.isBlank()) {
-            updateState(CHANNEL_ALBUM_ART, UnDefType.UNDEF);
-            lastFetchedImageUrl = null;
-            return;
-        }
-
-        if (imageUrl.equals(lastFetchedImageUrl)) {
-            return;
-        }
-        lastFetchedImageUrl = imageUrl;
-
-        scheduler.submit(() -> {
-            RawType image = null;
-            try {
-                image = HttpUtil.downloadImage(imageUrl, true, MAX_ALBUM_ART_SIZE_BYTES);
-                if (image == null) {
-                    logger.debug("Album art download returned no data for URL '{}'", imageUrl);
-                }
-            } catch (Exception e) {
-                logger.warn("Failed to download album art from '{}': {}", imageUrl, e.getMessage());
+        synchronized (albumArtLock) {
+            if (imageUrl == null || imageUrl.isBlank()) {
+                lastFetchedImageUrl = null;
+                updateState(CHANNEL_ALBUM_ART, UnDefType.UNDEF);
+                return;
             }
-            updateState(CHANNEL_ALBUM_ART, image != null ? image : UnDefType.UNDEF);
-        });
+            if (imageUrl.equals(lastFetchedImageUrl)
+                    || (imageUrl.equals(failedImageUrl) && failedImageAttempts >= MAX_ALBUM_ART_ATTEMPTS)) {
+                return;
+            }
+            lastFetchedImageUrl = imageUrl;
+        }
+        scheduler.submit(() -> fetchAlbumArt(imageUrl));
+    }
+
+    private void fetchAlbumArt(String imageUrl) {
+        RawType image = null;
+        try {
+            image = downloadImage(imageUrl);
+            if (image == null) {
+                logger.debug("Album art download returned no data for URL '{}'", imageUrl);
+            }
+        } catch (Exception e) {
+            logger.warn("Failed to download album art from '{}': {}", imageUrl, e.getMessage());
+        }
+        synchronized (albumArtLock) {
+            // The track changed while downloading.
+            if (!imageUrl.equals(lastFetchedImageUrl)) {
+                return;
+            }
+            if (image == null) {
+                failedImageAttempts = imageUrl.equals(failedImageUrl) ? failedImageAttempts + 1 : 1;
+                failedImageUrl = imageUrl;
+                lastFetchedImageUrl = null;
+                updateState(CHANNEL_ALBUM_ART, UnDefType.UNDEF);
+            } else {
+                failedImageUrl = null;
+                updateState(CHANNEL_ALBUM_ART, image);
+            }
+        }
+    }
+
+    // Overridden in tests.
+    protected @Nullable RawType downloadImage(String imageUrl) {
+        return HttpUtil.downloadImage(imageUrl, true, MAX_ALBUM_ART_SIZE_BYTES);
     }
 }
